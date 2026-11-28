@@ -76,7 +76,7 @@ class MainActivity : Activity() {
         }
         address = EditText(this).apply {
             hint = "Pesquisar ou digitar endereço"; setHintTextColor(Color.rgb(155,143,174))
-            setTextColor(ink); textSize=14f; singleLine=true; background=null
+            setTextColor(ink); textSize=14f; setSingleLine(true); background=null
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_GO
             setOnEditorActionListener { _, action, _ ->
