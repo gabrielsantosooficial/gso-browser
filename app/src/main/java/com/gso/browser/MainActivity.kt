@@ -125,7 +125,29 @@ class MainActivity : Activity() {
                 }
                 override fun onPageFinished(view: WebView?, url: String?) {
                     if (url != null) address.setText(url)
-                    status.text = "GSO • Navegação ativa"
+                    status.text = if (url?.contains("html.duckduckgo.com/html") == true) "GSO • Pesquisa independente" else "GSO • Navegação ativa"
+                    if (url?.contains("html.duckduckgo.com/html") == true) {
+                        val css = """
+                            (function(){
+                              var s=document.getElementById('gso-theme');
+                              if(!s){s=document.createElement('style');s.id='gso-theme';document.head.appendChild(s);}
+                              s.textContent='
+                                body{background:#08060f!important;color:#f7f2ff!important;font-family:Arial,sans-serif!important}
+                                #header,#logo_homepage_link,#duckbar_static,#duckbar,#footer_homepage,.feedback-btn,.badge-link{display:none!important}
+                                #content_wrapper,#content{background:#08060f!important;max-width:900px!important;margin:0 auto!important;padding:14px!important}
+                                .results{padding:0!important}
+                                .result{background:linear-gradient(145deg,#191225,#100c19)!important;border:1px solid #493064!important;border-radius:16px!important;padding:16px!important;margin:12px 0!important}
+                                .result__title a{color:#c99aff!important;font-size:18px!important;font-weight:700!important}
+                                .result__url{color:#a98abf!important}
+                                .result__snippet{color:#e4d9ef!important;font-size:14px!important;line-height:1.55!important}
+                                a{color:#c99aff!important}
+                                input{background:#191225!important;color:#fff!important;border:1px solid #7544a0!important;border-radius:12px!important;padding:12px!important}
+                                .no-results{color:#eee!important}
+                              ';
+                            })();
+                        """.trimIndent()
+                        view?.evaluateJavascript(css, null)
+                    }
                 }
             }
             webChromeClient = WebChromeClient()
@@ -149,7 +171,7 @@ class MainActivity : Activity() {
         if (value.isEmpty()) return
         val target = when {
             value.matches(Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://.*")) -> value
-            value.contains(" ") || !value.contains(".") -> "https://www.google.com/search?q=" + Uri.encode(value)
+            value.contains(" ") || !value.contains(".") -> "https://html.duckduckgo.com/html/?q=" + Uri.encode(value)
             else -> "https://$value"
         }
         home = false
@@ -191,13 +213,13 @@ class MainActivity : Activity() {
             .foot{font-size:9px;color:#796b8b;letter-spacing:2px;margin-top:30px;position:relative;z-index:1}
             </style></head><body><main class="scene"><div class="front">
             <div class="eyebrow">GSO • BROWSER EXPERIENCE</div><h1>Explore sem<br><span style="color:#b56cff">limites.</span></h1>
-            <div class="sub">Um novo jeito de navegar.<br>Feito por Gabriel Santos Oficial.</div>
+            <div class="sub">Um novo jeito de navegar.<br>Pesquisa independente. Experiência GSO.</div>
             <div class="grid">
-            <a href="https://www.google.com"><div class="tile"><div class="ico">⌕</div><div class="label">Google</div></div></a>
+            <a href="https://html.duckduckgo.com/html/?q=novidades"><div class="tile"><div class="ico">⌕</div><div class="label">GSO Search</div></div></a>
             <a href="https://www.youtube.com"><div class="tile"><div class="ico">▶</div><div class="label">YouTube</div></div></a>
             <a href="https://www.instagram.com"><div class="tile"><div class="ico">◎</div><div class="label">Instagram</div></div></a>
             <a href="https://www.wikipedia.org"><div class="tile"><div class="ico">◈</div><div class="label">Wikipedia</div></div></a>
-            </div></div><div class="foot">THE INTERNET, YOUR WAY. / GSO 01</div></main></body></html>
+            </div></div><div class="foot">PESQUISA INDEPENDENTE • THE INTERNET, YOUR WAY. / GSO</div></main></body></html>
             """.trimIndent()
             loadDataWithBaseURL("https://gso.local/", html, "text/html", "UTF-8", null)
         }
